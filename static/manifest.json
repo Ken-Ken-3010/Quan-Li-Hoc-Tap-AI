@@ -1,0 +1,18 @@
+{
+  "name": "Trạm Học Tập & Dự Án AI",
+  "short_name": "Học Tập AI",
+  "description": "Nền tảng quản lí học tập, dự án CAD/3D/CNC, kho video đa nền tảng, lưu trữ file và Gemini AI Agent.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/static/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

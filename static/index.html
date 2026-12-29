@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Trạm Quản Lí Học Tập & Dự Án AI</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="/static/icons/icon.svg" alt="Logo" />
+        <div>
+          <div class="brand-title">Trạm Học Tập AI</div>
+          <div class="brand-sub">Dự án • Video • Kho File</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <span>📊</span> <span>Bảng điều khiển</span>
+        </button>
+        <button class="nav-btn" data-tab="projects" onclick="switchTab('projects')">
+          <span>🗂️</span> <span>Trung tâm Dự án</span>
+          <span class="nav-badge" id="navBadgeProjects">0</span>
+        </button>
+        <button class="nav-btn" data-tab="tasks" onclick="switchTab('tasks')">
+          <span>✅</span> <span>Tác vụ & Lịch nhắc</span>
+          <span class="nav-badge" id="navBadgeTasks">0</span>
+        </button>
+        <button class="nav-btn" data-tab="videos" onclick="switchTab('videos')">
+          <span>🎬</span> <span>Kho Video Bài học</span>
+          <span class="nav-badge" id="navBadgeVideos">0</span>
+        </button>
+        <button class="nav-btn" data-tab="files" onclick="switchTab('files')">
+          <span>📦</span> <span>Kho Lưu trữ File</span>
+          <span class="nav-badge" id="navBadgeFiles">0</span>
+        </button>
+        <button class="nav-btn" data-tab="notifications" onclick="switchTab('notifications')">
+          <span>🔔</span> <span>Thông báo</span>
+          <span class="nav-badge" id="navBadgeNotifs">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+          <span>⚙️</span> <span>Cài đặt & Sao lưu</span>
+        </button>
+        <button class="btn btn-primary" style="width:100%;" onclick="toggleAIDrawer(true)">
+          <span>🤖</span> <span>Gemini AI Agent</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar()" title="Menu">☰</button>
+          <h1 class="page-heading" id="pageHeading">Bảng điều khiển trung tâm</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-sm" id="btnEnableOSNotif" onclick="requestAndTestOSNotification()">
+            🔔 Bật thông báo thiết bị
+          </button>
+          <button class="icon-btn" onclick="toggleTheme()" id="btnThemeToggle" title="Đổi giao diện Sáng/Tối">☀️</button>
+          <button class="icon-btn" onclick="switchTab('notifications')" title="Thông báo quan trọng">
+            🔔
+            <span class="notif-dot" id="topNotifDot" style="display:none;">0</span>
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="toggleAIDrawer()">
+            🤖 Trợ lí AI
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- TAB 1: DASHBOARD -->
+        <section class="tab-panel active" id="tab-dashboard">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-label"><span>Chuỗi ngày học</span><span>🔥</span></div>
+              <div class="kpi-value" id="kpiStreak">0 ngày</div>
+              <div class="kpi-sub">Duy trì đều đặn mỗi ngày</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label"><span>Học tập hôm nay</span><span>⏱️</span></div>
+              <div class="kpi-value" id="kpiTodayMins">0 / 90p</div>
+              <div class="progress-track"><div class="progress-fill" id="kpiGoalBar" style="width:0%"></div></div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label"><span>Hoàn thành tác vụ</span><span>📈</span></div>
+              <div class="kpi-value" id="kpiCompletion">0%</div>
+              <div class="kpi-sub" id="kpiTasksSub">0 / 0 tác vụ đã xong</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label"><span>Kho tài nguyên</span><span>🗄️</span></div>
+              <div class="kpi-value" id="kpiVaultCount">0 dự án</div>
+              <div class="kpi-sub" id="kpiVaultSub">0 video • 0 file lưu trữ</div>
+            </div>
+          </div>
+
+          <div class="bento-grid">
+            <!-- Priority Tasks & Resume Learning -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🎯 Ưu tiên hôm nay & Cần chú ý</div>
+                <button class="btn btn-secondary btn-sm" onclick="openTaskModal()">+ Thêm việc nhanh</button>
+              </div>
+              <div class="item-list" id="dashPriorityTasks"></div>
+
+              <div class="card-header" style="margin-top:20px;">
+                <div class="card-title">▶️ Học tiếp Video đang dở</div>
+                <button class="btn btn-secondary btn-sm" onclick="switchTab('videos')">Mở kho Video</button>
+              </div>
+              <div class="item-list" id="dashResumeVideos"></div>
+            </div>
+
+            <!-- Right column: Pomodoro + Scratchpad -->
+            <div style="display:flex; flex-direction:column; gap:18px;">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">⏳ Đồng hồ Tập trung Pomodoro</div>
+                  <select id="pomoProjectSelect" style="max-width:170px; padding:5px 8px; font-size:0.78rem;"></select>
+                </div>
+                <div class="pomodoro-box">
+                  <div class="pomo-modes">
+                    <button class="btn btn-secondary btn-sm" onclick="setPomodoroMode(25, 'Học sâu 25p')">25p Học</button>
+                    <button class="btn btn-secondary btn-sm" onclick="setPomodoroMode(45, 'Thiết kế 45p')">45p Thiết kế</button>
+                    <button class="btn btn-secondary btn-sm" onclick="setPomodoroMode(5, 'Nghỉ ngắn 5p')">5p Nghỉ</button>
+                  </div>
+                  <div class="pomo-time" id="pomoDisplay">25:00</div>
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn btn-primary" id="btnPomoStart" onclick="togglePomodoro()">▶ Bắt đầu</button>
+                    <button class="btn btn-secondary" onclick="resetPomodoro()">↺ Đặt lại</button>
+                    <button class="btn btn-success btn-sm" onclick="completePomodoroEarly()" title="Lưu phiên học ngay">✓ Lưu phiên</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">📝 Sổ ghi chú nhanh (Scratchpad)</div>
+                  <span style="font-size:0.75rem; color:var(--text-muted);" id="scratchStatus">Tự động lưu</span>
+                </div>
+                <textarea id="dashScratchpad" rows="6" style="width:100%; resize:vertical;" placeholder="Ghi nhanh lệnh AutoCAD/Inventor, thông số dao CNC, từ vựng tiếng Trung/Anh..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🟩 Biểu đồ thói quen học tập (20 tuần gần nhất)</div>
+              <span style="font-size:0.8rem; color:var(--text-secondary);" id="dashTotalHoursLabel">Tổng tích lũy: 0 giờ</span>
+            </div>
+            <div class="heatmap-wrap">
+              <div class="heatmap-grid" id="heatmapGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PROJECTS HUB -->
+        <section class="tab-panel" id="tab-projects">
+          <div class="toolbar">
+            <div class="filter-group">
+              <input type="text" id="projSearch" placeholder="🔍 Tìm kiếm dự án, ghi chú..." oninput="loadProjects()" />
+              <select id="projCategoryFilter" onchange="loadProjects()">
+                <option value="all">Tất cả lĩnh vực</option>
+                <option value="CAD / Inventor">CAD / Inventor</option>
+                <option value="3ds Max / Nội thất">3ds Max / Nội thất</option>
+                <option value="CNC / Gia công">CNC / Gia công</option>
+                <option value="Ngoại ngữ (Trung - Anh)">Ngoại ngữ (Trung - Anh)</option>
+                <option value="Lập trình & Công nghệ">Lập trình & Công nghệ</option>
+                <option value="Sinh học & Thiên nhiên">Sinh học & Thiên nhiên</option>
+                <option value="Khác">Khác</option>
+              </select>
+              <select id="projStatusFilter" onchange="loadProjects()">
+                <option value="active_only">Đang phát triển (Ẩn kho lưu trữ)</option>
+                <option value="all">Tất cả trạng thái</option>
+                <option value="active">Đang chạy</option>
+                <option value="paused">Tạm dừng</option>
+                <option value="completed">Đã hoàn thành</option>
+                <option value="archived">📦 Kho lưu trữ (Archived)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openProjectModal()">+ Tạo Dự án mới</button>
+          </div>
+
+          <div class="cards-grid" id="projectsGrid"></div>
+        </section>
+
+        <!-- TAB 3: TASKS & KANBAN -->
+        <section class="tab-panel" id="tab-tasks">
+          <div class="toolbar">
+            <div class="filter-group">
+              <select id="taskProjectFilter" onchange="loadTasks()">
+                <option value="">Tất cả dự án</option>
+              </select>
+              <select id="taskPriorityFilter" onchange="loadTasks()">
+                <option value="all">Mọi mức ưu tiên</option>
+                <option value="urgent">🔥 Khẩn cấp</option>
+                <option value="high">⚡ Cao</option>
+                <option value="medium">🔹 Trung bình</option>
+                <option value="low">⚪ Thấp</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" onclick="toggleAIDrawer(true)">🤖 Nhờ AI chia nhỏ việc</button>
+              <button class="btn btn-primary" onclick="openTaskModal()">+ Thêm Tác vụ & Hẹn nhắc</button>
+            </div>
+          </div>
+
+          <div class="kanban-grid" id="kanbanBoard"></div>
+        </section>
+
+        <!-- TAB 4: VIDEO VAULT -->
+        <section class="tab-panel" id="tab-videos">
+          <div class="toolbar">
+            <div class="filter-group">
+              <input type="text" id="videoSearch" placeholder="🔍 Tìm bài học video, thẻ tag..." oninput="loadVideos()" />
+              <select id="videoProjectFilter" onchange="loadVideos()">
+                <option value="">Tất cả dự án</option>
+              </select>
+              <select id="videoPlatformFilter" onchange="loadVideos()">
+                <option value="all">Tất cả nguồn video</option>
+                <option value="local">💾 Đã lưu trên ổ cứng (Offline)</option>
+                <option value="youtube">▶️ YouTube</option>
+                <option value="facebook">📘 Facebook</option>
+                <option value="tiktok">🎵 TikTok</option>
+                <option value="bilibili">📺 Bilibili</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="openVideoLinkModal()">🔗 Thêm Link (YouTube/FB/TikTok...)</button>
+              <button class="btn btn-primary" onclick="openVideoUploadModal()">⬆️ Tải Video từ máy lên</button>
+            </div>
+          </div>
+
+          <div class="cards-grid" id="videosGrid"></div>
+        </section>
+
+        <!-- TAB 5: FILE VAULT -->
+        <section class="tab-panel" id="tab-files">
+          <div class="toolbar">
+            <div class="filter-group">
+              <input type="text" id="fileSearch" placeholder="🔍 Tìm tên file, đuôi .dwg, .ipt, .nc, .pdf..." oninput="loadFiles()" />
+              <select id="fileProjectFilter" onchange="loadFiles()">
+                <option value="">Tất cả dự án</option>
+              </select>
+              <select id="fileCategoryFilter" onchange="loadFiles()">
+                <option value="all">Mọi loại file</option>
+                <option value="cad">📐 Bản vẽ CAD / Inventor (.dwg, .ipt, .dxf...)</option>
+                <option value="3d">🛋️ Mô hình 3D / Nội thất (.max, .fbx, .stl...)</option>
+                <option value="cnc">⚙️ Chương trình CNC G-code (.nc, .gcode, .tap...)</option>
+                <option value="image">🖼️ Ảnh Render & Tham khảo (.png, .jpg...)</option>
+                <option value="document">📄 Tài liệu & Văn phòng (.pdf, .xlsx, .docx...)</option>
+                <option value="code">💻 Code / AutoLISP / Ghi chú (.py, .lsp, .md...)</option>
+                <option value="other">📁 Khác</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openFileUploadModal()">⬆️ Tải File lên Kho lưu trữ</button>
+          </div>
+
+          <div class="cards-grid" id="filesGrid"></div>
+        </section>
+
+        <!-- TAB 6: NOTIFICATIONS -->
+        <section class="tab-panel" id="tab-notifications">
+          <div class="toolbar">
+            <div>
+              <h3 style="font-size:1.05rem;">Trung tâm Thông báo & Cảnh báo Tác vụ</h3>
+              <p style="font-size:0.83rem; color:var(--text-secondary);">Hệ thống tự động kiểm tra deadline và đẩy thông báo bật lên trên thanh thông báo thiết bị.</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" onclick="sendTestNotification()">🔔 Bắn thử thông báo thiết bị</button>
+              <button class="btn btn-primary" onclick="markAllNotifsRead()">✓ Đánh dấu đã đọc tất cả</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="item-list" id="notificationsList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 7: SETTINGS & BACKUP -->
+        <section class="tab-panel" id="tab-settings">
+          <div class="bento-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🤖 Cấu hình Mô hình Gemini Miễn phí</div>
+                <a class="btn btn-secondary btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 Lấy Key miễn phí (Google AI Studio)</a>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label class="form-label">Trạng thái khóa API hiện tại</label>
+                  <div id="geminiKeyStatus" style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;">Đang kiểm tra...</div>
+                  <input type="password" id="setGeminiKey" style="width:100%;" placeholder="Dán Gemini API Key (AIza...) vào đây — chỉ lưu nội bộ trên máy bạn" />
+                </div>
+                <div class="form-row-2">
+                  <div>
+                    <label class="form-label">Mô hình Gemini ưu tiên (Free Tier)</label>
+                    <select id="setGeminiModel" style="width:100%;">
+                      <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng - Cân bằng & thông minh)</option>
+                      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Tốc độ nhanh & hạn mức cao nhất)</option>
+                      <option value="gemini-2.0-flash">gemini-2.0-flash (Ổn định)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label">Mục tiêu học mỗi ngày (phút)</label>
+                    <input type="number" id="setDailyGoal" style="width:100%;" min="15" max="720" value="90" />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div>
+                    <label class="form-label">Báo trước hạn chót tác vụ (phút)</label>
+                    <input type="number" id="setNotifyBefore" style="width:100%;" min="5" max="1440" value="30" />
+                  </div>
+                  <div>
+                    <label class="form-label">Thông báo trên thanh hệ điều hành</label>
+                    <select id="setOSNotifEnabled" style="width:100%;">
+                      <option value="true">Bật (Bật lên trên Windows & Trình duyệt/Điện thoại)</option>
+                      <option value="false">Tắt</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:6px;">
+                  <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu cài đặt</button>
+                  <button class="btn btn-danger btn-sm" onclick="clearGeminiKey()">Xóa khóa API đã lưu</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:18px;">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">📱 Mở trên Điện thoại / Thiết bị khác & Lưu trữ</div>
+                </div>
+                <div style="font-size:0.86rem; color:var(--text-secondary); display:flex; flex-direction:column; gap:8px;">
+                  <div>📁 <strong>Thư mục dữ liệu trên máy:</strong> <code id="sysDataDir">...</code></div>
+                  <div>🎬 <strong>Dung lượng Video đã lưu:</strong> <span id="sysVideoSize">0 MB</span></div>
+                  <div>📦 <strong>Dung lượng Kho File:</strong> <span id="sysFileSize">0 MB</span></div>
+                  <div>🌐 <strong>Truy cập nhanh từ Điện thoại cùng mạng Wi-Fi:</strong>
+                    <div id="sysLanUrls" style="margin-top:4px; color:var(--info); font-weight:600;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">🔄 Sao lưu & Mang dữ liệu sang máy khác</div>
+                </div>
+                <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">
+                  Mã nguồn được đồng bộ qua GitHub (không đính kèm dữ liệu cá nhân để bảo mật API Key & nhẹ kho). Khi chuyển sang máy mới, bạn có thể xuất gói ZIP dữ liệu tại đây và khôi phục chỉ với 1 cú nhấp.
+                </p>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                  <a class="btn btn-primary" href="/api/backup/export">⬇️ Xuất gói Sao lưu (.ZIP)</a>
+                  <label class="btn btn-secondary" style="cursor:pointer;">
+                    ⬆️ Khôi phục từ file (.ZIP)
+                    <input type="file" accept=".zip" style="display:none;" onchange="importBackupZip(this)" />
+                  </label>
+                  <button class="btn btn-danger btn-sm" onclick="resetDemoData()">🗑️ Xóa toàn bộ dữ liệu mẫu</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- GEMINI AI AGENT DRAWER -->
+  <aside class="ai-drawer" id="aiDrawer">
+    <div class="ai-header">
+      <div>
+        <div style="font-weight:700; font-size:0.98rem;">🤖 Gemini AI Agent</div>
+        <div style="font-size:0.75rem; color:var(--text-secondary);" id="aiModeSubtitle">Quản lí dự án, tác vụ & cố vấn học tập</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="clearAIChat()" title="Xóa hội thoại">🗑️</button>
+        <button class="icon-btn" onclick="toggleAIDrawer(false)">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-messages" id="aiMessages"></div>
+
+    <div class="ai-quick-prompts">
+      <button class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Tổng hợp các tác vụ quan trọng hôm nay và gợi ý thứ tự ưu tiên')">📋 Việc hôm nay</button>
+      <button class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Tạo dự án Học lập trình Python tự động hóa AutoCAD trong 14 ngày và chia 5 tác vụ cụ thể')">🗺️ Lập lộ trình mẫu</button>
+      <button class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Gửi thông báo thử lên thanh thông báo thiết bị')">🔔 Thử thông báo</button>
+    </div>
+
+    <form class="ai-input-bar" onsubmit="handleAIChatSubmit(event)">
+      <input type="text" id="aiInput" placeholder="Yêu cầu AI tạo dự án, chia việc, giải đáp..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary" id="btnAISend">Gửi</button>
+    </form>
+  </aside>
+
+  <!-- MODAL: PROJECT CREATE/EDIT -->
+  <div class="modal-backdrop" id="projectModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title" id="projectModalTitle">Tạo Dự án mới</div>
+        <button class="icon-btn" onclick="closeModal('projectModal')">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitProjectForm(event)">
+        <input type="hidden" id="pfId" />
+        <div>
+          <label class="form-label">Tên dự án *</label>
+          <input type="text" id="pfTitle" required style="width:100%;" placeholder="VD: Thiết kế nội thất căn hộ 2PN / Khóa học HSK 4..." />
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">Lĩnh vực / Nhóm</label>
+            <select id="pfCategory" style="width:100%;">
+              <option value="CAD / Inventor">CAD / Inventor</option>
+              <option value="3ds Max / Nội thất">3ds Max / Nội thất</option>
+              <option value="CNC / Gia công">CNC / Gia công</option>
+              <option value="Ngoại ngữ (Trung - Anh)">Ngoại ngữ (Trung - Anh)</option>
+              <option value="Lập trình & Công nghệ">Lập trình & Công nghệ</option>
+              <option value="Sinh học & Thiên nhiên">Sinh học & Thiên nhiên</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Phiên bản & Trạng thái</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="pfVersion" value="v1.0" style="width:85px;" placeholder="v1.0" />
+              <select id="pfStatus" style="flex:1;">
+                <option value="active">Đang chạy</option>
+                <option value="paused">Tạm dừng</option>
+                <option value="completed">Hoàn thành</option>
+                <option value="archived">Lưu trữ</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">Hạn mục tiêu (Deadline)</label>
+            <input type="date" id="pfDeadline" style="width:100%;" />
+          </div>
+          <div>
+            <label class="form-label">Màu nhận diện</label>
+            <input type="color" id="pfColor" value="#6366f1" style="width:100%; height:40px; padding:3px;" />
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Mô tả ngắn</label>
+          <textarea id="pfDesc" rows="2" style="width:100%;"></textarea>
+        </div>
+        <div>
+          <label class="form-label">Ghi chú phát triển dự án (Hỗ trợ Markdown)</label>
+          <textarea id="pfNotes" rows="5" style="width:100%;" placeholder="Ghi lại thông số kỹ thuật, ý tưởng cải tiến, danh sách tài liệu..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('projectModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">💾 Lưu dự án</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PROJECT WORKSPACE DETAIL -->
+  <div class="modal-backdrop" id="projectDetailModal">
+    <div class="modal-box modal-xl">
+      <div class="card-header">
+        <div class="card-title" id="pdHeaderTitle">Chi tiết Dự án</div>
+        <button class="icon-btn" onclick="closeModal('projectDetailModal')">✕</button>
+      </div>
+      <div id="projectDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: TASK CREATE/EDIT -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title" id="taskModalTitle">Thêm Tác vụ & Hẹn giờ nhắc</div>
+        <button class="icon-btn" onclick="closeModal('taskModal')">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitTaskForm(event)">
+        <input type="hidden" id="tfId" />
+        <div>
+          <label class="form-label">Tên tác vụ cần làm *</label>
+          <input type="text" id="tfTitle" required style="width:100%;" placeholder="VD: Xuất bản vẽ chi tiết CNC / Ôn 20 từ vựng tiếng Trung..." />
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">Thuộc dự án</label>
+            <select id="tfProject" style="width:100%;"></select>
+          </div>
+          <div>
+            <label class="form-label">Trạng thái</label>
+            <select id="tfStatus" style="width:100%;">
+              <option value="todo">📌 Cần làm</option>
+              <option value="in_progress">⚡ Đang thực hiện</option>
+              <option value="review">🔍 Kiểm tra / Ôn tập</option>
+              <option value="done">✅ Hoàn thành</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">Mức độ ưu tiên</label>
+            <select id="tfPriority" style="width:100%;">
+              <option value="urgent">🔥 Khẩn cấp</option>
+              <option value="high">⚡ Cao</option>
+              <option value="medium" selected>🔹 Trung bình</option>
+              <option value="low">⚪ Thấp</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Hạn chót & Giờ bật thông báo nhắc</label>
+            <input type="datetime-local" id="tfDueAt" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">Thời lượng dự kiến (phút)</label>
+            <input type="number" id="tfEstMins" value="30" min="5" max="600" style="width:100%;" />
+          </div>
+          <div>
+            <label class="form-label">Ghi chú nhanh</label>
+            <input type="text" id="tfDesc" style="width:100%;" placeholder="Chi tiết thực hiện..." />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('taskModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">💾 Lưu tác vụ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VIDEO UPLOAD -->
+  <div class="modal-backdrop" id="videoUploadModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title">⬆️ Tải Video Bài học lên Kho lưu trữ</div>
+        <button class="icon-btn" onclick="closeModal('videoUploadModal')">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitVideoUpload(event)">
+        <div>
+          <label class="form-label">Chọn file video (.mp4, .mkv, .mov, .webm...) *</label>
+          <input type="file" id="vuFile" accept="video/*" required style="width:100%;" />
+        </div>
+        <div>
+          <label class="form-label">Tiêu đề bài học (để trống sẽ lấy theo tên file)</label>
+          <input type="text" id="vuTitle" style="width:100%;" placeholder="VD: Bài 04 - Thiết lập ràng buộc Assembly Inventor" />
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">Gắn với Dự án</label>
+            <select id="vuProject" style="width:100%;"></select>
+          </div>
+          <div>
+            <label class="form-label">Thẻ phân loại (Tags)</label>
+            <input type="text" id="vuTags" style="width:100%;" placeholder="inventor, cnc, tieng-trung..." />
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Mô tả bài học</label>
+          <textarea id="vuDesc" rows="2" style="width:100%;"></textarea>
+        </div>
+        <div id="vuProgressWrap" style="display:none;">
+          <div style="font-size:0.8rem; margin-bottom:4px;" id="vuProgressText">Đang tải lên: 0%</div>
+          <div class="progress-track"><div class="progress-fill" id="vuProgressBar" style="width:0%"></div></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('videoUploadModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btnVuSubmit">⬆️ Bắt đầu tải lên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXTERNAL VIDEO LINK (YOUTUBE / FB / TIKTOK / BILIBILI) -->
+  <div class="modal-backdrop" id="videoLinkModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title">🔗 Thêm Video từ YouTube, Facebook, TikTok, Bilibili...</div>
+        <button class="icon-btn" onclick="closeModal('videoLinkModal')">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitVideoLink(event)">
+        <div>
+          <label class="form-label">Đường dẫn Video (URL) *</label>
+          <input type="url" id="vlUrl" required style="width:100%;" placeholder="https://www.youtube.com/watch?v=... hoặc link TikTok / Facebook / Bilibili" />
+        </div>
+        <div>
+          <label class="form-label">Tiêu đề (để trống hệ thống sẽ tự động lấy tiêu đề)</label>
+          <input type="text" id="vlTitle" style="width:100%;" placeholder="Tự động nhận diện tiêu đề nếu bỏ trống" />
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">Gắn với Dự án</label>
+            <select id="vlProject" style="width:100%;"></select>
+          </div>
+          <div>
+            <label class="form-label">Thẻ phân loại (Tags)</label>
+            <input type="text" id="vlTags" style="width:100%;" placeholder="3dsmax, lighting, vocabulary..." />
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Mô tả / Ghi chú</label>
+          <textarea id="vlDesc" rows="2" style="width:100%;"></textarea>
+        </div>
+        <label style="display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:10px; background:var(--accent-soft); cursor:pointer;">
+          <input type="checkbox" id="vlDownloadOffline" style="width:18px; height:18px;" />
+          <span style="font-size:0.86rem;">
+            <strong>⬇️ Tải luôn file video về ổ cứng F: (Xem Offline bằng yt-dlp)</strong><br/>
+            <span style="font-size:0.77rem; color:var(--text-secondary);">Lưu bản gốc MP4 vào máy để học mọi lúc không sợ video trên mạng bị xóa.</span>
+          </span>
+        </label>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('videoLinkModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btnVlSubmit">➕ Lưu vào Kho Video</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VIDEO CLASSROOM PLAYER -->
+  <div class="modal-backdrop" id="videoPlayerModal">
+    <div class="modal-box modal-xl">
+      <div class="card-header">
+        <div class="card-title" id="vpTitle">Phòng học Video</div>
+        <button class="icon-btn" onclick="closeVideoClassroom()">✕</button>
+      </div>
+      <div class="video-classroom">
+        <div>
+          <div class="player-stage" id="vpStage"></div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:12px;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" id="vpControlsLeft"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" id="vpControlsRight"></div>
+          </div>
+          <div class="card" style="margin-top:14px; background:var(--bg-input);">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title" style="font-size:0.9rem;">✨ Tóm tắt & Gợi ý thực hành (Gemini AI)</div>
+              <button class="btn btn-primary btn-sm" id="btnVpSummarize" onclick="summarizeActiveVideo()">✨ Tạo tóm tắt AI</button>
+            </div>
+            <div id="vpAISummary" style="font-size:0.85rem; color:var(--text-secondary); white-space:pre-wrap;">Chưa có bản tóm tắt AI cho video này.</div>
+          </div>
+        </div>
+
+        <!-- Timestamp Notes Column -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="font-weight:700; font-size:0.93rem;">📌 Ghi chú theo mốc thời gian</div>
+          <form onsubmit="submitVideoNote(event)" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="vnTimeStr" value="00:00" style="width:82px; text-align:center;" title="Phút:Giây" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="captureCurrentVideoTimestamp()">⏱️ Lấy mốc đang xem</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="vnContent" required style="flex:1;" placeholder="Nhập kiến thức / lệnh cần nhớ..." />
+              <button type="submit" class="btn btn-primary btn-sm">+ Lưu</button>
+            </div>
+          </form>
+          <div class="item-list" id="vpNotesList" style="max-height:420px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FILE UPLOAD -->
+  <div class="modal-backdrop" id="fileUploadModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title">⬆️ Tải File Dự án & Tài liệu lên Kho lưu trữ</div>
+        <button class="icon-btn" onclick="closeModal('fileUploadModal')">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="submitFileUpload(event)">
+        <div>
+          <label class="form-label">Chọn file (.dwg, .ipt, .max, .nc, .gcode, .stl, .pdf, .png, .xlsx, .lsp...) *</label>
+          <input type="file" id="fuFile" required style="width:100%;" />
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">Tên hiển thị (bỏ trống lấy tên gốc)</label>
+            <input type="text" id="fuName" style="width:100%;" placeholder="VD: Bản vẽ chi tiết mặt bàn CNC" />
+          </div>
+          <div>
+            <label class="form-label">Phiên bản</label>
+            <input type="text" id="fuVersion" value="v1.0" style="width:100%;" />
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Gắn với Dự án</label>
+          <select id="fuProject" style="width:100%;"></select>
+        </div>
+        <div>
+          <label class="form-label">Ghi chú kỹ thuật</label>
+          <textarea id="fuDesc" rows="2" style="width:100%;" placeholder="Thông số vật liệu, dao cắt, hoặc ghi chú thay đổi..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('fileUploadModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btnFuSubmit">⬆️ Tải lên Kho File</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SMART FILE PREVIEW (IMAGES, PDF, CODE, CNC G-CODE TOOLPATH) -->
+  <div class="modal-backdrop" id="filePreviewModal">
+    <div class="modal-box modal-xl">
+      <div class="card-header">
+        <div class="card-title" id="fpTitle">Xem trước File</div>
+        <div style="display:flex; gap:8px;">
+          <a class="btn btn-primary btn-sm" id="fpDownloadBtn" href="#" download>⬇️ Tải file gốc</a>
+          <button class="icon-btn" onclick="closeModal('filePreviewModal')">✕</button>
+        </div>
+      </div>
+      <div id="fpBody"></div>
+    </div>
+  </div>
+
+  <!-- In-app Toast Container -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables & secrets (API keys stay private!)
+.env
+.env.local
+
+# Local user data, database, uploaded videos & files
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.db-journal
+data/videos/*
+!data/videos/.gitkeep
+data/files/*
+!data/files/.gitkeep
+data/thumbnails/*
+!data/thumbnails/.gitkeep
+data/backups/*
+!data/backups/.gitkeep
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
