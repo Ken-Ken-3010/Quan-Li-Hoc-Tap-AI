@@ -57,6 +57,15 @@ chmod +x run.sh
 
 ---
 
+## 🧠 Tích hợp trực tiếp với Claude Desktop (MCP Server)
+
+Dự án đã tích hợp sẵn máy chủ **Model Context Protocol (MCP)** chính thức để **Claude Desktop** có thể trực tiếp đọc/tối ưu giao diện, nâng cấp tính năng mã nguồn, đồng bộ GitHub và quản lí dự án/tác vụ giúp bạn:
+
+1. Nhấp đúp file **`Ket_Noi_Claude_Desktop.bat`** (tự động cấu hình `claude_desktop_config.json` và khởi động Claude Desktop).
+2. Mở file **`CLAUDE_DESKTOP_PROMPT.md`**, copy đoạn Prompt mẫu dán vào Claude Desktop để Claude tự động phân tích và nâng cấp sản phẩm trực tiếp trên ổ cứng!
+
+---
+
 ## 📚 Nguồn tham khảo kiến trúc mã nguồn mở
 - [LearnHouse](https://github.com/learnhouse/learnhouse) & [WebDevSimplified Course Platform](https://github.com/WebDevSimplified/course-platform) — Tư duy tổ chức khóa học & không gian học tập mô-đun.
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) — Thư viện mã nguồn mở sạch tải & trích xuất metadata video đa nền tảng.
